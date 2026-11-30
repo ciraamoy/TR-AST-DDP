@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 
 #define MERAH "\x1b[41m" //untuk warna
 #define PUTIH "\x1b[47m"
@@ -35,6 +36,11 @@ void menuBendera() {
 }
 
 int main() {
+    system("");   // aktifkan warna ANSI di cmd Windows
     menuBendera();
+
+    printf("\nTekan Enter untuk keluar...");
+    getchar();
+    getchar();
     return 0;
 }
