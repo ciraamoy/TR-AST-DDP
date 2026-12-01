@@ -687,7 +687,7 @@ void menuRumahPola(void) {
         printf("2. Segitiga Terbalik\n");
         printf("3. Piramida\n");
         printf("4. Persegi\n");
-        printf("0. Kembali ke Menu Utama\n");
+        printf("5. Kembali ke Menu Utama\n");
         printf("Pilihan : ");
         pilih = bacaInt();
 
@@ -733,16 +733,16 @@ void menuRumahPola(void) {
                     printf("\n");
                 }
                 break;
-            case 0:
+            case 5:
                 break;
             default:
                 printf("\nPilihan salah!\n");
         }
 
-        if (pilih != 0) {
+        if (pilih != 5) {
             tungguTengah("Tekan Enter untuk kembali ke menu...");
         }
-    } while (pilih != 0);
+    } while (pilih != 5);
 }
 
 /* ============================================================
