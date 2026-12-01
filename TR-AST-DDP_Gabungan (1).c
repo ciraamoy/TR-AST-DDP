@@ -1,5 +1,5 @@
 /*
- * TR-AST-DDP - Program Gabungan
+ * TR-AST-DDP - Program Gabungan (versi semua tampilan di tengah layar)
  * Menggabungkan: Perpustakaan, ATM, Batu Gunting Kertas, Rumah Pola,
  *                Bendera, dan Author dalam satu menu utama.
  *
@@ -16,6 +16,7 @@
 #include <string.h>
 #include <ctype.h>
 #include <time.h>
+#include <stdarg.h>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -30,16 +31,31 @@
 #endif
 
 /* ============================================================
-   FUNGSI BANTU UMUM
+   PENGATURAN POSISI TENGAH
+   ------------------------------------------------------------
+   gMargin   = jumlah spasi di kiri setiap baris
+   gTop      = baris awal (jarak dari atas layar)
+   awalBaris = 1 kalau kursor sedang ada di awal baris
    ============================================================ */
 
-/* Membersihkan layar (Windows: cls, selain itu: clear) */
+static int gMargin = 0;
+static int gTop = 0;
+static int awalBaris = 1;
+
+void ukuranLayar(int *w, int *h);   /* didefinisikan di bagian bawah */
+
+/* Membersihkan layar (Windows: cls, selain itu: clear),
+   lalu kursor dipindah ke baris gTop supaya tampilan di tengah vertikal */
 void bersihLayar(void) {
 #ifdef _WIN32
     system("cls");
 #else
     system("clear");
 #endif
+    if (gTop > 0) {
+        printf("\x1b[%d;1H", gTop + 1);
+    }
+    awalBaris = 1;
 }
 
 /* Mengganti warna layar. Kode seperti perintah "color" Windows:
@@ -58,8 +74,71 @@ void warna(const char *kode) {
     a = ((bg & 1) << 2) | (bg & 2) | ((bg & 4) >> 2);   /* urutan warna Windows -> ANSI */
     b = ((fg & 1) << 2) | (fg & 2) | ((fg & 4) >> 2);
     printf("\x1b[%d;%dm\x1b[2J\x1b[H", ((bg & 8) ? 100 : 40) + a, ((fg & 8) ? 90 : 30) + b);
+    if (gTop > 0) {
+        printf("\x1b[%d;1H", gTop + 1);
+    }
 #endif
+    awalBaris = 1;
 }
+
+/* printf pembungkus: menambahkan margin kiri di setiap awal baris.
+   Setelah baris ini, semua printf di program otomatis memakai pf. */
+int pf(const char *fmt, ...) {
+    char buf[2048];
+    va_list ap;
+    int n, i;
+
+    va_start(ap, fmt);
+    n = vsnprintf(buf, sizeof(buf), fmt, ap);
+    va_end(ap);
+    if (n < 0) {
+        return n;
+    }
+    if (n >= (int)sizeof(buf)) {
+        n = (int)sizeof(buf) - 1;
+    }
+
+    for (i = 0; i < n; i++) {
+        if (buf[i] == '\n') {
+            putchar('\n');
+            awalBaris = 1;
+        } else {
+            if (awalBaris && gMargin > 0) {
+                fprintf(stdout, "%*s", gMargin, "");
+            }
+            awalBaris = 0;
+            putchar(buf[i]);
+        }
+    }
+    return n;
+}
+
+#define printf pf
+#undef getchar
+#define getchar() (awalBaris = 1, getchar())   /* setelah user menekan Enter, kursor di awal baris */
+
+/* Atur posisi tengah untuk blok tampilan selebar w kolom dan setinggi h baris */
+void pusat(int w, int h) {
+    int sw, sh;
+    ukuranLayar(&sw, &sh);
+    gMargin = (sw - w) / 2;
+    gTop = (sh - h) / 2;
+    if (gMargin < 0) gMargin = 0;
+    if (gTop < 0) gTop = 0;
+}
+
+/* Matikan pemusatan otomatis (untuk layar yang memakai gotoxy) */
+void tanpaPusat(void) {
+    gMargin = 0;
+    gTop = 0;
+}
+
+/* Cetak pesan "Tekan Enter..." tepat di tengah horizontal, lalu menunggu Enter */
+void tungguTengah(const char *pesan);
+
+/* ============================================================
+   FUNGSI BANTU UMUM
+   ============================================================ */
 
 /* Membuang sisa input yang masih tertinggal di buffer */
 void bersihkanBuffer(void) {
@@ -82,6 +161,15 @@ void tunggu(void) {
     getchar();
 }
 
+void tungguTengah(const char *pesan) {
+    int sw, sh;
+    ukuranLayar(&sw, &sh);
+    gMargin = (sw - (int)strlen(pesan)) / 2;
+    if (gMargin < 0) gMargin = 0;
+    printf("\n%s", pesan);
+    tunggu();
+}
+
 /* Membaca satu angka bulat dengan aman.
    Kalau yang diketik bukan angka, hasilnya -1 (tidak crash / tidak looping) */
 int bacaInt(void) {
@@ -92,6 +180,7 @@ int bacaInt(void) {
     if (fgets(baris, sizeof(baris), stdin) == NULL) {
         return -1;
     }
+    awalBaris = 1;
     n = strtol(baris, &akhir, 10);
     if (akhir == baris) {
         return -1;
@@ -117,7 +206,7 @@ int cekAngka(char s[]) {
    1. PERPUSTAKAAN
    ============================================================ */
 
-#define T "\t\t\t\t\t"   /* jarak tab di kiri supaya tampilan menjorok */
+#define T ""   /* dulu berisi tab; sekarang posisi diatur oleh pusat() */
 
 char judul[100][50];
 char penulis[100][50];
@@ -227,6 +316,7 @@ void menuPerpustakaan(void) {
     int pilihan;
 
     do {
+        pusat(50, 12);
         bersihLayar();
         printf("\n");
         printf(T "=== PERPUSTAKAAN MINI ===\n");
@@ -293,6 +383,7 @@ void bukaRekening(void) {
     char nama[50], pin[20], saldoStr[30];
     long saldo;
 
+    pusat(48, 10);
     bersihLayar();
     warna("5F");
     printf("=== BUKA REKENING BARU ===\n");
@@ -336,6 +427,7 @@ void lihatNasabah(void) {
     int i;
     char buat[30], update[30];
 
+    pusat(86, jumlah + 8);   /* tabel lebih lebar dari menu lain */
     bersihLayar();
     warna("9F");
     printf("=== DAFTAR NASABAH (ADMIN) ===\n");
@@ -362,6 +454,7 @@ void menuNasabah(int idx) {
     char waktu[40];
 
     while (1) {
+        pusat(48, 12);
         bersihLayar();
         warna("1F");
         strcpy(waktu, ctime(&data[idx].waktuUpdate));
@@ -443,6 +536,7 @@ void loginNasabah(void) {
     char nama[50], pin[20];
     int idx;
 
+    pusat(48, 8);
     bersihLayar();
     warna("6F");
     printf("=== LOGIN NASABAH ===\n");
@@ -469,6 +563,7 @@ void hapusRekening(void) {
     char nama[50], pin[20];
     int idx, i;
 
+    pusat(48, 8);
     bersihLayar();
     warna("4F");
     printf("=== HAPUS REKENING ===\n");
@@ -497,6 +592,7 @@ void menuATM(void) {
     int pilih;
 
     do {
+        pusat(48, 10);
         bersihLayar();
         warna("1F");
         printf("=== ATM SEDERHANA ===\n");
@@ -535,7 +631,10 @@ void menuBatuGuntingKertas(void) {
     srand((unsigned)time(NULL));
 
     do {
-        printf("\n=== BATU GUNTING KERTAS ===\n");
+        pusat(34, 12);
+        bersihLayar();
+
+        printf("=== BATU GUNTING KERTAS ===\n");
         printf("1. Batu\n");
         printf("2. Gunting\n");
         printf("3. Kertas\n");
@@ -544,7 +643,7 @@ void menuBatuGuntingKertas(void) {
 
         komputer = rand() % 3 + 1;
 
-        printf("Kamu     : ");
+        printf("\nKamu     : ");
         if (kamu == 1)      printf("Batu\n");
         else if (kamu == 2) printf("Gunting\n");
         else if (kamu == 3) printf("Kertas\n");
@@ -578,10 +677,12 @@ void menuBatuGuntingKertas(void) {
    ============================================================ */
 
 void menuRumahPola(void) {
-    int pilih, n, i, j;
+    int pilih, n, i, j, lebarPola;
 
     do {
-        printf("\n=== RUMAH POLA ===\n");
+        pusat(34, 10);
+        bersihLayar();
+        printf("=== RUMAH POLA ===\n");
         printf("1. Segitiga\n");
         printf("2. Segitiga Terbalik\n");
         printf("3. Piramida\n");
@@ -594,11 +695,16 @@ void menuRumahPola(void) {
         if (pilih >= 1 && pilih <= 4) {
             printf("Tinggi : ");
             n = bacaInt();
-            printf("\n");
             if (n <= 0) {
-                printf("Tinggi harus lebih dari 0!\n");
+                printf("\nTinggi harus lebih dari 0!\n");
+                tungguTengah("Tekan Enter untuk kembali ke menu...");
                 continue;
             }
+            /* pola digambar di tengah sesuai lebarnya */
+            lebarPola = (pilih == 3) ? 2 * n - 1 : 2 * n;
+            pusat(lebarPola, n + 4);
+            bersihLayar();
+            printf("\n");
         }
 
         switch (pilih) {
@@ -630,7 +736,11 @@ void menuRumahPola(void) {
             case 0:
                 break;
             default:
-                printf("Pilihan salah!\n");
+                printf("\nPilihan salah!\n");
+        }
+
+        if (pilih != 0) {
+            tungguTengah("Tekan Enter untuk kembali ke menu...");
         }
     } while (pilih != 0);
 }
@@ -657,16 +767,23 @@ void menuBendera(void) {
     }
 #endif
 
-    printf("\n=== BENDERA ===\n");
+    pusat(30, 4);
+    bersihLayar();
+    printf("=== BENDERA ===\n");
     printf("Masukkan tinggi bendera: ");
     tinggi = bacaInt();
 
     if (tinggi <= 0) {
-        printf("Tinggi harus lebih dari 0!\n");
+        printf("\nTinggi harus lebih dari 0!\n");
+        tungguTengah("Tekan Enter untuk kembali ke menu utama...");
         return;
     }
 
     lebar = tinggi * 3;
+
+    /* bendera digambar di tengah sesuai ukurannya */
+    pusat(lebar, tinggi + 4);
+    bersihLayar();
     printf("\n");
 
     for (i = 1; i <= tinggi; i++) {
@@ -676,6 +793,8 @@ void menuBendera(void) {
         }
         printf(RESET "\n");
     }
+
+    tungguTengah("Tekan Enter untuk kembali ke menu utama...");
 }
 
 /* ============================================================
@@ -683,7 +802,8 @@ void menuBendera(void) {
    ============================================================ */
 
 void menuAuthor(void) {
-    printf("\n");
+    pusat(48, 28);
+    bersihLayar();
     printf("================= THE AUTHOR ===================\n\n\n");
 
     printf("NAMA    : Andini Citra Kharisma Putri\n");
@@ -701,7 +821,9 @@ void menuAuthor(void) {
     printf("NAMA    : Andrew Chrystian\n");
     printf("NIM     : 672026102\n\n\n");
 
-    printf("================= THE AUTHOR ===================\n\n");
+    printf("================= THE AUTHOR ===================\n");
+
+    tungguTengah("Tekan Enter untuk kembali ke menu utama...");
 }
 
 /* ============================================================
@@ -881,6 +1003,7 @@ void bacaBaris(char *tujuan, int maks) {
         tujuan[0] = '\0';
         return;
     }
+    awalBaris = 1;
     n = strlen(tujuan);
     if (n > 0 && tujuan[n - 1] == '\n') tujuan[n - 1] = '\0';
 }
@@ -1073,6 +1196,7 @@ int main(void) {
     }
 
     do {
+        tanpaPusat();   /* menu utama & loading memakai gotoxy sendiri */
         pilih = tampilMenuUtama();
         if (pilih == -1 || pilih == 7) {
             continue;
@@ -1085,19 +1209,12 @@ int main(void) {
             case 2: menuATM(); break;
             case 3: menuBatuGuntingKertas(); break;
             case 4: menuRumahPola(); break;
-            case 5:
-                menuBendera();
-                printf("\nTekan Enter untuk kembali ke menu utama...");
-                getchar();
-                break;
-            case 6:
-                menuAuthor();
-                printf("Tekan Enter untuk kembali ke menu utama...");
-                getchar();
-                break;
+            case 5: menuBendera(); break;
+            case 6: menuAuthor(); break;
         }
     } while (pilih != 7);
 
+    tanpaPusat();
     bersihLayar();
     teksTengah(12, "Terima kasih sudah menggunakan program ini!");
     jeda(1200);
