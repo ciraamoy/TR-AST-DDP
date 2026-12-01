@@ -9,7 +9,7 @@ int main() {
         printf("2. Segitiga Terbalik\n");
         printf("3. Piramida\n");
         printf("4. Persegi\n");
-        printf("0. Keluar\n");
+        printf("5. Keluar\n");
         printf("Pilihan : ");
         scanf("%d", &pilih);
 
@@ -50,7 +50,7 @@ int main() {
                     printf("\n");
                 }
                 break;
-            case 0:
+            case 5:
                 printf("Selesai.\n");
                 break;
             default:
