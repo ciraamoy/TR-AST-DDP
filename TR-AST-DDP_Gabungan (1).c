@@ -237,191 +237,183 @@ int cekAngka(char s[])
    1. PERPUSTAKAAN
    ============================================================ */
 
-// ---------- Pengaturan awal ----------
-#define T "" /* dulu berisi tab; sekarang posisi diatur oleh pusat() */   // T sekarang kosong, jadi "T" di printf tidak menambah apa-apa
+#define T "" /* dulu berisi tab; sekarang posisi diatur oleh pusat() */
 
-char judul[100][50];    // tempat menyimpan judul buku: maksimal 100 buku, tiap judul maksimal 49 huruf
-char penulis[100][50];  // tempat menyimpan nama penulis, urutannya selalu sama dengan judul
-int jumlahBuku = 0;     // jumlah buku yang sedang tersimpan (awalnya 0)
+char judul[100][50];
+char penulis[100][50];
+int jumlahBuku = 0;
 
-// ---------- Menunggu Enter ----------
-void tungguEnterPerpus(void)   // fungsi kecil untuk menahan layar sampai user menekan Enter
+void tungguEnterPerpus(void)
 {
-    printf("\n" T "Tekan Enter untuk kembali ke menu...");   // cetak baris kosong, lalu pesan
-    tunggu();                                                // diam menunggu user menekan Enter
+    printf("\n" T "Tekan Enter untuk kembali ke menu...");
+    tunggu();
 }
 
-// ---------- Mencari buku ----------
 /* Mencari buku berdasarkan judul. Hasil: index, atau -1 kalau tidak ketemu */
-int cariIndex(char cari[])     // cari[] = judul yang dicari; hasilnya nomor urut buku
+int cariIndex(char cari[])
 {
-    int i;                                      // i = nomor urut buku yang sedang diperiksa
-    for (i = 0; i < jumlahBuku; i++)            // periksa buku satu per satu dari yang pertama
+    int i;
+    for (i = 0; i < jumlahBuku; i++)
     {
-        if (strcmp(judul[i], cari) == 0)        // strcmp = 0 artinya kedua teks sama persis
+        if (strcmp(judul[i], cari) == 0)
         {
-            return i;                           // ketemu: kembalikan nomor urutnya, fungsi selesai
+            return i;
         }
     }
-    return -1;                                  // sudah diperiksa semua tapi tidak ada: kembalikan -1
+    return -1;
 }
 
-// ---------- Menu 1: Tambah buku ----------
 void tambahBuku(void)
 {
-    int n, i;   // n = jumlah buku yang mau ditambah | i = penghitung perulangan
+    int n, i;
 
-    printf(T "Tambah Buku Baru\n");              // judul layar
-    printf(T "-----------------\n");             // garis bawah judul
-    printf(T "Masukkan jumlah buku: ");          // tanya mau menambah berapa buku
-    n = bacaInt();                               // baca angkanya (-1 kalau bukan angka)
+    printf(T "Tambah Buku Baru\n");
+    printf(T "-----------------\n");
+    printf(T "Masukkan jumlah buku: ");
+    n = bacaInt();
 
-    if (n <= 0)                                  // kalau 0, negatif, atau bukan angka
+    if (n <= 0)
     {
-        printf(T "Input tidak valid! Masukkan angka positif.\n");   // beri tahu input salah
+        printf(T "Input tidak valid! Masukkan angka positif.\n");
     }
-    else if (jumlahBuku + n > 100)               // kalau total buku akan melebihi kapasitas array (100)
+    else if (jumlahBuku + n > 100)
     {
-        printf(T "Jumlah buku melebihi batas!\n");                  // tolak, tidak ada yang ditambahkan
+        printf(T "Jumlah buku melebihi batas!\n");
     }
-    else                                         // input benar dan masih muat
+    else
     {
-        for (i = 0; i < n; i++)                  // ulangi sebanyak n kali (satu putaran = satu buku)
+        for (i = 0; i < n; i++)
         {
-            printf(T "Judul buku ke-%d: ", jumlahBuku + 1);          // tanya judul; %d diisi nomor buku berikutnya
-            bacaKata(judul[jumlahBuku], 49);                         // simpan judul di urutan paling belakang
-            printf(T "Penulis buku '%s': ", judul[jumlahBuku]);      // tanya penulis; %s diisi judul yang baru diketik
-            bacaKata(penulis[jumlahBuku], 49);                       // simpan penulis di urutan yang sama
-            jumlahBuku++;                                            // jumlah buku bertambah satu
+            printf(T "Judul buku ke-%d: ", jumlahBuku + 1);
+            bacaKata(judul[jumlahBuku], 49);
+            printf(T "Penulis buku '%s': ", judul[jumlahBuku]);
+            bacaKata(penulis[jumlahBuku], 49);
+            jumlahBuku++;
         }
-        printf(T "Buku berhasil ditambahkan!\n");                    // pesan sukses setelah semua selesai
+        printf(T "Buku berhasil ditambahkan!\n");
     }
 }
 
-// ---------- Menu 2: Cari buku ----------
 void cariBuku(void)
 {
-    char cari[50];   // tempat menyimpan judul yang diketik user
-    int i;           // nomor urut buku hasil pencarian
+    char cari[50];
+    int i;
 
-    printf(T "Cari Buku\n");                     // judul layar
-    printf(T "---------\n");                     // garis bawah judul
-    printf(T "Masukkan judul buku: ");           // minta judul yang dicari
-    bacaKata(cari, 49);                          // baca judulnya, simpan di 'cari'
+    printf(T "Cari Buku\n");
+    printf(T "---------\n");
+    printf(T "Masukkan judul buku: ");
+    bacaKata(cari, 49);
 
-    i = cariIndex(cari);                         // cari judul itu di daftar buku
-    if (i == -1)                                 // -1 = tidak ketemu
+    i = cariIndex(cari);
+    if (i == -1)
     {
-        printf(T "Buku '%s' tidak ditemukan!\n", cari);   // beri tahu bukunya tidak ada
+        printf(T "Buku '%s' tidak ditemukan!\n", cari);
     }
-    else                                         // ketemu
+    else
     {
-        printf(T "Judul: %s\n", judul[i]);       // tampilkan judulnya
-        printf(T "Penulis: %s\n", penulis[i]);   // tampilkan penulisnya (nomor urut i sama)
+        printf(T "Judul: %s\n", judul[i]);
+        printf(T "Penulis: %s\n", penulis[i]);
     }
 }
 
-// ---------- Menu 3: Ubah penulis ----------
 void ubahPenulis(void)
 {
-    char cari[50];   // judul buku yang mau diubah penulisnya
-    int i;           // nomor urut buku hasil pencarian
+    char cari[50];
+    int i;
 
-    printf(T "Ubah Data Penulis\n");             // judul layar
-    printf(T "-----------------\n");             // garis bawah judul
-    printf(T "Masukkan judul buku yang ingin diubah: ");   // minta judul bukunya
-    bacaKata(cari, 49);                          // baca judulnya
+    printf(T "Ubah Data Penulis\n");
+    printf(T "-----------------\n");
+    printf(T "Masukkan judul buku yang ingin diubah: ");
+    bacaKata(cari, 49);
 
-    i = cariIndex(cari);                         // cari buku itu
-    if (i == -1)                                 // tidak ketemu
+    i = cariIndex(cari);
+    if (i == -1)
     {
-        printf(T "Buku '%s' tidak ditemukan!\n", cari);    // beri tahu bukunya tidak ada
+        printf(T "Buku '%s' tidak ditemukan!\n", cari);
     }
-    else                                         // ketemu
+    else
     {
-        printf(T "Penulis saat ini: %s\n", penulis[i]);    // tampilkan penulis yang lama
-        printf(T "Masukkan penulis baru: ");                // minta penulis yang baru
-        bacaKata(penulis[i], 49);                           // simpan, menimpa penulis yang lama
-        printf(T "Penulis berhasil diperbarui!\n");         // pesan sukses
+        printf(T "Penulis saat ini: %s\n", penulis[i]);
+        printf(T "Masukkan penulis baru: ");
+        bacaKata(penulis[i], 49);
+        printf(T "Penulis berhasil diperbarui!\n");
     }
 }
 
-// ---------- Menu 4: Hapus buku ----------
 void hapusBuku(void)
 {
-    char cari[50];   // judul buku yang mau dihapus
-    int i, j;        // i = nomor urut buku yang dihapus | j = penghitung untuk menggeser
+    char cari[50];
+    int i, j;
 
-    printf(T "Hapus Buku\n");                    // judul layar
-    printf(T "-----------\n");                   // garis bawah judul
-    printf(T "Masukkan judul buku yang ingin dihapus: ");   // minta judul bukunya
-    bacaKata(cari, 49);                          // baca judulnya
+    printf(T "Hapus Buku\n");
+    printf(T "-----------\n");
+    printf(T "Masukkan judul buku yang ingin dihapus: ");
+    bacaKata(cari, 49);
 
-    i = cariIndex(cari);                         // cari buku itu
-    if (i == -1)                                 // tidak ketemu
+    i = cariIndex(cari);
+    if (i == -1)
     {
-        printf(T "Buku '%s' tidak ditemukan!\n", cari);    // beri tahu bukunya tidak ada
+        printf(T "Buku '%s' tidak ditemukan!\n", cari);
     }
-    else                                         // ketemu
+    else
     {
-        for (j = i; j < jumlahBuku - 1; j++)     // mulai dari buku yang dihapus sampai sebelum buku terakhir
+        for (j = i; j < jumlahBuku - 1; j++)
         {
-            strcpy(judul[j], judul[j + 1]);      // salin judul buku di belakangnya ke posisi ini (menimpa)
-            strcpy(penulis[j], penulis[j + 1]);  // salin penulisnya juga
+            strcpy(judul[j], judul[j + 1]);
+            strcpy(penulis[j], penulis[j + 1]);
         }
-        jumlahBuku--;                            // jumlah buku berkurang satu (buku terakhir yang tersisa diabaikan)
-        printf(T "Buku '%s' berhasil dihapus!\n", cari);   // pesan sukses
+        jumlahBuku--;
+        printf(T "Buku '%s' berhasil dihapus!\n", cari);
     }
 }
 
-// ---------- Menu utama perpustakaan ----------
 void menuPerpustakaan(void)
 {
-    int pilihan;   // nomor menu yang dipilih user
+    int pilihan;
 
-    do                                           // do-while: isi dikerjakan dulu, baru cek syarat ulang di bawah
+    do
     {
-        pusat(50, 12);                           // hitung posisi tengah untuk blok selebar 50, setinggi 12
-        bersihLayar();                           // hapus layar, kursor ke posisi atas yang sudah dihitung
-        printf("\n");                            // satu baris kosong di atas menu
-        printf(T "=== PERPUSTAKAAN MINI ===\n"); // judul menu
-        printf(T "1. Tambah Buku\n");            // pilihan 1
-        printf(T "2. Cari Buku\n");              // pilihan 2
-        printf(T "3. Ubah Penulis\n");           // pilihan 3
-        printf(T "4. Hapus Buku\n");             // pilihan 4
-        printf(T "5. Kembali ke Menu Utama\n");  // pilihan 5
-        printf(T "Pilih menu: ");                // minta user memilih
-        pilihan = bacaInt();                     // baca angka pilihan
+        pusat(50, 12);
+        bersihLayar();
+        printf("\n");
+        printf(T "=== PERPUSTAKAAN MINI ===\n");
+        printf(T "1. Tambah Buku\n");
+        printf(T "2. Cari Buku\n");
+        printf(T "3. Ubah Penulis\n");
+        printf(T "4. Hapus Buku\n");
+        printf(T "5. Kembali ke Menu Utama\n");
+        printf(T "Pilih menu: ");
+        pilihan = bacaInt();
 
-        bersihLayar();                           // hapus layar sebelum menjalankan pilihan
-        printf("\n");                            // satu baris kosong di atas
+        bersihLayar();
+        printf("\n");
 
-        switch (pilihan)                         // pilih tindakan sesuai angka yang diketik
+        switch (pilihan)
         {
-        case 1:                                  // kalau pilihan = 1
-            tambahBuku();                        // jalankan tambah buku
-            tungguEnterPerpus();                 // tahan layar sampai Enter
-            break;                               // selesai, keluar dari switch
-        case 2:                                  // kalau pilihan = 2
-            cariBuku();                          // jalankan cari buku
+        case 1:
+            tambahBuku();
             tungguEnterPerpus();
             break;
-        case 3:                                  // kalau pilihan = 3
-            ubahPenulis();                       // jalankan ubah penulis
+        case 2:
+            cariBuku();
             tungguEnterPerpus();
             break;
-        case 4:                                  // kalau pilihan = 4
-            hapusBuku();                         // jalankan hapus buku
+        case 3:
+            ubahPenulis();
             tungguEnterPerpus();
             break;
-        case 5:                                  // kalau pilihan = 5
-            break;                               // tidak melakukan apa-apa, lalu keluar dari perulangan (lihat while di bawah)
-        default:                                 // kalau angkanya bukan 1-5 (atau huruf)
-            printf(T "Pilihan tidak valid!\n");                       // beri tahu pilihan salah
-            printf("\n" T "Tekan Enter untuk kembali ke menu...");    // pesan tunggu Enter
-            getchar(); /* tidak ada sisa Enter karena bacaInt memakai fgets */   // diam menunggu Enter
+        case 4:
+            hapusBuku();
+            tungguEnterPerpus();
+            break;
+        case 5:
+            break;
+        default:
+            printf(T "Pilihan tidak valid!\n");
+            printf("\n" T "Tekan Enter untuk kembali ke menu...");
+            getchar(); /* tidak ada sisa Enter karena bacaInt memakai fgets */
         }
-    } while (pilihan != 5);                      // ulangi menu terus, sampai user memilih 5
+    } while (pilihan != 5);
 }
 
 /* ============================================================
@@ -911,61 +903,61 @@ void menuRumahPola(void)
    ============================================================ */
 
 // ---------- Kode warna (macro) ----------
-#define MERAH "\x1b[41m"   // \x1b = karakter ESC (tanda perintah, bukan teks) | [41m = "ubah latar jadi merah"
-#define PUTIH "\x1b[47m"   // [47m = "ubah latar jadi putih"
-#define RESET "\x1b[0m"    // [0m = "kembalikan warna ke bawaan terminal"
+#define MERAH "\x1b[41m"      // \x1b = karakter ESC (tanda perintah, bukan teks) | [41m = "ubah latar jadi merah"
+#define PUTIH "\x1b[47m"      // [47m = "ubah latar jadi putih"
+#define RESET "\x1b[0;44;97m" // [0;44;97m = "reset atribut lalu kembalikan ke latar biru & teks putih terang"
 
-void menuBendera(void)     // fungsi untuk menggambar bendera
+void menuBendera(void) // fungsi untuk menggambar bendera
 {
-    int tinggi, lebar, i, j;   // tinggi & lebar = ukuran bendera | i = nomor baris | j = nomor kolom
+    int tinggi, lebar, i, j; // tinggi & lebar = ukuran bendera | i = nomor baris | j = nomor kolom
 
 // ---------- Aktifkan warna ANSI di Windows ----------
-#ifdef _WIN32                  // bagian ini hanya ikut dikompilasi kalau di Windows
+#ifdef _WIN32 // bagian ini hanya ikut dikompilasi kalau di Windows
     {
-        HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE);   // ambil "pegangan" ke layar console (kunci untuk mengatur layar)
-        DWORD mode = 0;                               // tempat menyimpan pengaturan layar saat ini
-        if (GetConsoleMode(h, &mode))                 // baca pengaturan layar ke 'mode'; if memastikan pembacaan berhasil
+        HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE); // ambil "pegangan" ke layar console (kunci untuk mengatur layar)
+        DWORD mode = 0;                             // tempat menyimpan pengaturan layar saat ini
+        if (GetConsoleMode(h, &mode))               // baca pengaturan layar ke 'mode'; if memastikan pembacaan berhasil
         {
-            SetConsoleMode(h, mode | 0x0004);         // tambahkan fitur "mengerti kode ANSI" tanpa mengubah pengaturan lain
+            SetConsoleMode(h, mode | 0x0004); // tambahkan fitur "mengerti kode ANSI" tanpa mengubah pengaturan lain
         }
     }
-#endif                         // akhir bagian khusus Windows
+#endif // akhir bagian khusus Windows
 
-// ---------- Minta input tinggi ----------
-    pusat(30, 4);              // hitung posisi tengah untuk blok selebar 30 kolom, setinggi 4 baris
-    bersihLayar();             // hapus layar, kursor pindah ke posisi atas yang sudah dihitung
-    printf("=== BENDERA ===\n");                  // cetak judul
-    printf("Masukkan tinggi bendera: ");           // minta user mengetik tinggi
-    tinggi = bacaInt();        // baca angka dari keyboard (hasil -1 kalau yang diketik bukan angka)
+    // ---------- Minta input tinggi ----------
+    pusat(30, 4);                        // hitung posisi tengah untuk blok selebar 30 kolom, setinggi 4 baris
+    bersihLayar();                       // hapus layar, kursor pindah ke posisi atas yang sudah dihitung
+    printf("=== BENDERA ===\n");         // cetak judul
+    printf("Masukkan tinggi bendera: "); // minta user mengetik tinggi
+    tinggi = bacaInt();                  // baca angka dari keyboard (hasil -1 kalau yang diketik bukan angka)
 
-// ---------- Validasi input ----------
-    if (tinggi <= 0)           // tinggi 0, negatif, atau huruf (-1) dianggap tidak valid
+    // ---------- Validasi input ----------
+    if (tinggi <= 0) // tinggi 0, negatif, atau huruf (-1) dianggap tidak valid
     {
-        printf("\nTinggi harus lebih dari 0!\n");                       // pesan kesalahan
-        tungguTengah("Tekan Enter untuk kembali ke menu utama...");     // tampilkan pesan di tengah, tunggu Enter
-        return;                // keluar dari fungsi, bendera tidak digambar
+        printf("\nTinggi harus lebih dari 0!\n");                   // pesan kesalahan
+        tungguTengah("Tekan Enter untuk kembali ke menu utama..."); // tampilkan pesan di tengah, tunggu Enter
+        return;                                                     // keluar dari fungsi, bendera tidak digambar
     }
 
-// ---------- Hitung ukuran dan posisi ----------
-    lebar = tinggi * 3;        // lebar dibuat 3 kali tinggi supaya bentuknya persegi panjang
+    // ---------- Hitung ukuran dan posisi ----------
+    lebar = tinggi * 3; // lebar dibuat 3 kali tinggi supaya bentuknya persegi panjang
 
     /* bendera digambar di tengah sesuai ukurannya */
-    pusat(lebar, tinggi + 4);  // hitung ulang posisi tengah sesuai ukuran bendera (+4 untuk judul dan pesan)
-    bersihLayar();             // hapus layar lagi supaya bendera muncul di posisi baru
-    printf("\n");              // satu baris kosong sebagai jarak di atas bendera
+    pusat(lebar, tinggi + 4); // hitung ulang posisi tengah sesuai ukuran bendera (+4 untuk judul dan pesan)
+    bersihLayar();            // hapus layar lagi supaya bendera muncul di posisi baru
+    printf("\n");             // satu baris kosong sebagai jarak di atas bendera
 
-// ---------- Gambar bendera ----------
-    for (i = 1; i <= tinggi; i++)         // loop luar: ulangi untuk setiap BARIS, dari 1 sampai tinggi
+    // ---------- Gambar bendera ----------
+    for (i = 1; i <= tinggi; i++) // loop luar: ulangi untuk setiap BARIS, dari 1 sampai tinggi
     {
-        printf(i <= tinggi / 2 ? MERAH : PUTIH);   // separuh atas (i <= tinggi/2) pakai merah, sisanya putih
-        for (j = 0; j < lebar; j++)       // loop dalam: ulangi untuk setiap KOLOM sebanyak lebar
+        printf(i <= tinggi / 2 ? MERAH : PUTIH); // separuh atas (i <= tinggi/2) pakai merah, sisanya putih
+        for (j = 0; j < lebar; j++)              // loop dalam: ulangi untuk setiap KOLOM sebanyak lebar
         {
-            printf(" ");                  // spasi berlatar warna terlihat sebagai blok warna
+            printf(" "); // spasi berlatar warna terlihat sebagai blok warna
         }
-        printf(RESET "\n");               // kembalikan warna, lalu pindah ke baris berikutnya (supaya warna tidak "bocor")
+        printf(RESET "\n"); // kembalikan warna ke biru, lalu pindah ke baris berikutnya
     }
 
-    tungguTengah("Tekan Enter untuk kembali ke menu utama...");   // pesan di tengah, tunggu Enter lalu kembali ke menu
+    tungguTengah("Tekan Enter untuk kembali ke menu utama..."); // pesan di tengah, tunggu Enter lalu kembali ke menu
 }
 
 /* ============================================================
