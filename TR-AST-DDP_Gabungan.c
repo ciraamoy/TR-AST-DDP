@@ -1,12 +1,3 @@
-/*
- * TR-AST-DDP - Program Gabungan
- * Menggabungkan: Perpustakaan, ATM, Batu Gunting Kertas, Rumah Pola,
- *                Bendera, dan Author dalam satu menu utama.
- * Khusus Windows.
- *
- * Compile : gcc -g TR-AST-DDP_Gabungan.c -o TR-AST-DDP_Gabungan.exe
- */
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -14,9 +5,7 @@
 #include <windows.h> /* Sleep dan warna ANSI untuk bendera */
 #include <conio.h>   /* _getch (password tampil bintang) */
 
-/* ============================================================
-   FUNGSI BANTU UMUM (layar, membaca input, menunggu Enter)
-   ============================================================ */
+/* FUNGSI BANTU UMUM (layar, membaca input, menunggu Enter) */
 
 /* Hapus layar */
 void bersihLayar(void)
@@ -93,9 +82,7 @@ void tungguPesan(const char *pesan)
     tunggu();
 }
 
-/* ============================================================
-   1. PERPUSTAKAAN
-   ============================================================ */
+/* 1. PERPUSTAKAAN */
 
 char judul[100][50];
 char penulis[100][50];
@@ -273,9 +260,7 @@ void menuPerpustakaan(void)
     } while (pilihan != 5);
 }
 
-/* ============================================================
-   2. ATM
-   ============================================================ */
+/* 2. ATM*/
 
 #define MAX_NASABAH 100
 
@@ -591,9 +576,7 @@ void menuATM(void)
     } while (pilih != 5);
 }
 
-/* ============================================================
-   3. BATU GUNTING KERTAS
-   ============================================================ */
+/*3. BATU GUNTING KERTAS */
 
 void menuBatuGuntingKertas(void)
 {
@@ -658,9 +641,7 @@ void menuBatuGuntingKertas(void)
     } while (mainLagi == 'y' || mainLagi == 'Y');
 }
 
-/* ============================================================
-   4. RUMAH POLA
-   ============================================================ */
+/*4. RUMAH POLA*/
 
 void menuRumahPola(void)
 {
@@ -742,9 +723,7 @@ void menuRumahPola(void)
     } while (pilih != 5);
 }
 
-/* ============================================================
-   5. BENDERA
-   ============================================================ */
+/*5. BENDERA*/
 
 // ---------- Kode warna (macro) ----------
 #define MERAH "\x1b[41m"      // \x1b = karakter ESC (tanda perintah, bukan teks) | [41m = "ubah latar jadi merah"
@@ -802,9 +781,7 @@ void menuBendera(void) // fungsi untuk menggambar bendera
     tungguPesan("Tekan Enter untuk kembali ke menu utama..."); // pesan di tengah, tunggu Enter lalu kembali ke menu
 }
 
-/* ============================================================
-   6. AUTHOR
-   ============================================================ */
+/*6. AUTHOR*/
 
 void menuAuthor(void)
 {
