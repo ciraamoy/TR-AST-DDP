@@ -818,14 +818,14 @@ void menuAuthor(void)
 /* Membaca satu baris teks (tanpa Enter di akhir) */
 void bacaBaris(char *tujuan, int maks)
 {
-    size_t n;
-    if (fgets(tujuan, maks, stdin) == NULL)
+    size_t n; //panjang text
+    if (fgets(tujuan, maks, stdin) == NULL) //gagal baca
     {
         tujuan[0] = '\0';
         return;
     }
     n = strlen(tujuan);
-    if (n > 0 && tujuan[n - 1] == '\n')
+    if (n > 0 && tujuan[n - 1] == '\n') //fgets ikut menyimpan Enter, jadi dibuang
         tujuan[n - 1] = '\0';
 }
 
@@ -870,7 +870,7 @@ void siapkanConsole(void)
     SetConsoleOutputCP(65001);
     if (GetConsoleMode(h, &mode))
     {
-        SetConsoleMode(h, mode | 0x0004); /* ENABLE_VIRTUAL_TERMINAL_PROCESSING */
+        SetConsoleMode(h, mode | 0x0004); /* ENABLE_VIRTUAL_TERMINAL_PROCESSING | mengaktifkan ansi*/
     }
 }
 
@@ -879,21 +879,25 @@ void ukuranLayar(int *w, int *h)
 {
     CONSOLE_SCREEN_BUFFER_INFO info;
     *w = 120;
-    *h = 30;
+    *h = 30; //cadangan
     if (GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE), &info))
     {
-        *w = info.srWindow.Right - info.srWindow.Left + 1;
-        *h = info.srWindow.Bottom - info.srWindow.Top + 1;
+        *w = info.srWindow.Right - info.srWindow.Left + 1; //lebar
+        *h = info.srWindow.Bottom - info.srWindow.Top + 1; //tinggi
     }
 }
 
-/* Pindah kursor ke kolom x, baris y (mulai dari 0) */
+/* agar bisa mencetak teks di tengah layar, 
+membuat kotak bingkai, atau menata tampilan menu 
+tanpa harus mencetak spasi dan enter (\n) berkali-kali. */
 void gotoxy(int x, int y)
 {
     printf("\x1b[%d;%dH", y + 1, x + 1);
 }
 
-/* Tampilkan / sembunyikan kursor berkedip */
+/* mirip kaya if else, jika:
+0 =  saat animasi login berjalan, Kursor disembunyikan supaya tidak ada garis berkedip yang lompat-lompat mengganggu pemandangan animasi.
+1 =  saat user mengetik username & password, Kursor dimunculkan kembali supaya user tahu di mana posisi mereka sedang mengetik. */
 void kursor(int tampil)
 {
     printf(tampil ? "\x1b[?25h" : "\x1b[?25l");
@@ -905,7 +909,7 @@ void teksTengah(int y, const char *teks)
 {
     int sw, sh;
     ukuranLayar(&sw, &sh);
-    gotoxy((sw - (int)strlen(teks)) / 2, y);
+    gotoxy((sw - (int)strlen(teks)) / 2, y); //kolom tengah dikurangi setengah panjang teks
     printf("%s", teks);
 }
 
@@ -913,21 +917,24 @@ void teksTengah(int y, const char *teks)
 void kotak(int x, int y, int w, int h)
 {
     int i, j;
-    for (i = 0; i < h; i++)
+    for (i = 0; i < h; i++) //╔══════╗
     {
         gotoxy(x, y + i);
-        if (i == 0 || i == h - 1)
+        if (i == 0 || i == h - 1) //╔══════╗  
+                                    ║      ║  
+                                    ║      ║  
+                                    ║      ║
         {
-            printf(i == 0 ? K_KA : K_BA);
-            for (j = 0; j < w - 2; j++)
+            printf(i == 0 ? K_KA : K_BA); //╔
+            for (j = 0; j < w - 2; j++) //╚════
                 printf(K_H);
-            printf(i == 0 ? K_KI : K_BI);
+            printf(i == 0 ? K_KI : K_BI); //╚════╝
         }
         else
         {
-            printf(K_V);
-            gotoxy(x + w - 1, y + i);
-            printf(K_V);
+            printf(K_V); //║ kiri
+            gotoxy(x + w - 1, y + i);//kursor (garis kedip") melompat ke kanan
+            printf(K_V); //║   ║ ujung kanan
         }
     }
 }
@@ -938,37 +945,37 @@ void animasiKotak(int lebar, int tinggi)
     int sw, sh, langkah, w, h;
 
     ukuranLayar(&sw, &sh);
-    warna("8F");
-    kursor(0);
+    warna("8F"); //latar abu, tulisan putih
+    kursor(0); //sembunyikan kursor selama animasi
 
-    for (langkah = 1; langkah <= 14; langkah++)
+    for (langkah = 1; langkah <= 14; langkah++) //14 frame animasi
     {
-        w = 3 + (lebar - 3) * langkah / 14;
-        h = 3 + (tinggi - 3) * langkah / 14;
+        w = 3 + (lebar - 3) * langkah / 14; /* lebar naik bertahap dari 3 ke lebar akhir */
+        h = 3 + (tinggi - 3) * langkah / 14; //tinggi naik bertahap dari 3 ke tinggi akhir 
         printf("\x1b[2J"); /* hapus layar */
-        kotak((sw - w) / 2, (sh - h) / 2, w, h);
-        jeda(45);
+        kotak((sw - w) / 2, (sh - h) / 2, w, h); //kotak ditengah
+        jeda(45); //jeda 45 ms antar frame
     }
 }
 
-/* Layar login (satu-satunya yang beranimasi). Hasil: 1 kalau berhasil, 0 kalau gagal 3 kali */
+/* Animasi Layar login. Hasil: 1 kalau berhasil, 0 kalau gagal 3 kali */
 int layarLogin(void)
 {
     int sw, sh, percobaan;
-    int lebar = 46, tinggi = 11;
-    int x, y;
+    int lebar = 46, tinggi = 11; // ukuran kotak login
+    int x, y; //posisi pojoko kiri kotak atas
     char user[40], pass[40];
 
     siapkanConsole();
     ukuranLayar(&sw, &sh);
-    x = (sw - lebar) / 2;
+    x = (sw - lebar) / 2; // agar posisi ditengah
     y = (sh - tinggi) / 2;
 
     animasiKotak(lebar, tinggi);
 
     for (percobaan = 1; percobaan <= 3; percobaan++)
     {
-        if (percobaan > 1)
+        if (percobaan > 1) //percobaan ulang: gambar ulang kotak
         {
             printf("\x1b[2J");
             kotak(x, y, lebar, tinggi);
@@ -980,22 +987,22 @@ int layarLogin(void)
         bacaBaris(user, sizeof(user));
         gotoxy(x + 7, y + 7);
         printf("PASSWORD : ");
-        bacaPassword(pass, sizeof(pass));
+        bacaPassword(pass, sizeof(pass)); //bintang
         kursor(0);
 
-        if (strcmp(user, USER_BENAR) == 0 && strcmp(pass, PASS_BENAR) == 0)
+        if (strcmp(user, USER_BENAR) == 0 && strcmp(pass, PASS_BENAR) == 0) //usn dan pw harus bener
         {
             teksTengah(y + tinggi + 1, "Login berhasil! Selamat datang.");
-            jeda(1000);
+            jeda(1000); // 1 detik jeda
             kursor(1);
-            return 1;
+            return 1; //benar
         }
 
         teksTengah(y + tinggi + 1, "Username/Password Salah.");
         if (percobaan < 3)
         {
             char sisa[40];
-            sprintf(sisa, "Sisa percobaan : %d", 3 - percobaan);
+            sprintf(sisa, "Sisa percobaan : %d", 3 - percobaan); //tampilkan sisa kesempatan 
             teksTengah(y + tinggi + 2, sisa);
         }
         jeda(1500);
@@ -1004,7 +1011,7 @@ int layarLogin(void)
     teksTengah(y + tinggi + 4, "Gagal login 3 kali. Program ditutup.");
     jeda(1500);
     kursor(1);
-    return 0;
+    return 0; // gagal
 }
 
 /* Menu utama (biru). Hasil: nomor yang dipilih, -1 kalau tidak valid */
