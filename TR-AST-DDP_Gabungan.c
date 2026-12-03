@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
+#include <time.h> /*fungsi terkait waktu*/
 #include <windows.h> /* Sleep dan warna ANSI untuk bendera */
 #include <conio.h>   /* _getch (password tampil bintang) */
 
@@ -10,18 +10,19 @@
 /* Hapus layar */
 void bersihLayar(void)
 {
-    system("cls");
+    system("cls"); //clear screen
 }
 
 /* Ganti warna layar: digit pertama = latar, digit kedua = tulisan ("1F" = biru + putih) */
 void warna(const char *kode)
 {
-    char perintah[20];
+    char perintah[20]; /*menyimpan perintah*/
     sprintf(perintah, "color %s", kode);
     system(perintah);
 }
 
-/* Jeda dalam milidetik */
+/* menahan program sebentar sebelum lanjut ke baris berikutnya, 
+contoh= supaya user sempat membaca pesan "Login berhasil!" sebelum layar berganti.*/
 void jeda(int ms)
 {
     fflush(stdout);
@@ -32,7 +33,7 @@ void jeda(int ms)
 void bersihkanBuffer(void)
 {
     int c;
-    while ((c = getchar()) != '\n' && c != EOF)
+    while ((c = getchar()) != '\n' && c != EOF) 
     {
     }
 }
@@ -41,12 +42,12 @@ void bersihkanBuffer(void)
 void bacaKata(char tujuan[], int maks)
 {
     char format[16];
-    sprintf(format, "%%%ds", maks);
-    if (scanf(format, tujuan) != 1)
+    sprintf(format, "%%%ds", maks); //hasilnya misal "%49s" = baca maksimal 49 karakter
+    if (scanf(format, tujuan) != 1) //mengembalikan nilai kalau berhenti dibaca
     {
-        tujuan[0] = '\0';
+        tujuan[0] = '\0'; //kosong kl salah
     }
-    bersihkanBuffer();
+    bersihkanBuffer(); // kalo ga pake ini program terlihat melewati input begitu saja.
 }
 
 /* Membaca satu angka bulat dengan aman.
@@ -57,16 +58,18 @@ int bacaInt(void)
     char *akhir;
     long n;
 
-    if (fgets(baris, sizeof(baris), stdin) == NULL)
+    if (fgets(baris, sizeof(baris), stdin) == NULL) //klo hasil null gagal dibaca return -1
     {
         return -1;
     }
-    n = strtol(baris, &akhir, 10);
-    if (akhir == baris)
+    n = strtol(baris, &akhir, 10); //ubah teks jadi angka
+    if (akhir == baris) /*baris menunjuk ke posisi 0 (awal teks). 
+    strtol membaca dari depan seperti jari yang menelusuri teks.
+    Setelah selesai, ia menaruh akhir*/
     {
         return -1;
     }
-    return (int)n;
+    return (int)n; //mengembalikan angka
 }
 
 /* Menunggu user menekan Enter (buffer sudah bersih karena input dibaca per baris) */
@@ -84,7 +87,7 @@ void tungguPesan(const char *pesan)
 
 /* 1. PERPUSTAKAAN */
 
-char judul[100][50];
+char judul[100][50]; 
 char penulis[100][50];
 int jumlahBuku = 0;
 
@@ -262,17 +265,17 @@ void menuPerpustakaan(void)
 
 /* 2. ATM*/
 
-#define MAX_NASABAH 100
+#define MAX_NASABAH 100 //kapasitas maksimal data nasabah 
 
 struct Nasabah
 {
     char nama[50];
     char pin[20];
-    long saldo;
+    long saldo; // saldo (long supaya muat angka besar)
     int totalTransaksi;
 };
 
-struct Nasabah data[MAX_NASABAH];
+struct Nasabah data[MAX_NASABAH]; //array berisi semua nasabah
 int jumlah = 0;
 
 /* Jeda layar sampai user menekan ENTER */
@@ -289,19 +292,19 @@ long bacaNominal(void)
     long hasil = 0;
     int i = 0;
 
-    bacaKata(teks, 29);
+    bacaKata(teks, 29); //kosong
     if (teks[0] == '\0')
     {
         return -1;
     }
 
-    while (teks[i] != '\0')
+    while (teks[i] != '\0') //periksa setiap karakter sampai akhir teks 
     {
-        if (teks[i] < '0' || teks[i] > '9')
+        if (teks[i] < '0' || teks[i] > '9') //di luar '0'-'9' berarti bukan angka 
         {
             return -1;
         }
-        hasil = hasil * 10 + (teks[i] - '0');
+        hasil = hasil * 10 + (teks[i] - '0'); // menyusun angka digit demi digit 
         i++;
     }
     return hasil;
@@ -313,7 +316,7 @@ int cariNasabah(char nama[], char pin[])
     int i;
     for (i = 0; i < jumlah; i++)
     {
-        if (strcmp(data[i].nama, nama) == 0 && strcmp(data[i].pin, pin) == 0)
+        if (strcmp(data[i].nama, nama) == 0 && strcmp(data[i].pin, pin) == 0) //nama dan PIN harus sama-sama cocok, dicompare
         {
             return i;
         }
@@ -321,13 +324,13 @@ int cariNasabah(char nama[], char pin[])
     return -1;
 }
 
-void bukaRekening(void)
+void bukaRekening(void) 
 {
     char nama[50], pin[20];
     long saldo;
 
     bersihLayar();
-    warna("5F");
+    warna("5F"); //latar ungu, tulisan putih
     printf("=== BUKA REKENING BARU ===\n");
 
     if (jumlah >= MAX_NASABAH)
@@ -350,13 +353,13 @@ void bukaRekening(void)
         {
             printf("Input saldo tidak valid! Masukkan angka >= 0.\n");
         }
-    } while (saldo < 0);
-
+    } while (saldo < 0); //ulangi sampai saldo awal valid
+    //simpan ke array
     strcpy(data[jumlah].nama, nama);
     strcpy(data[jumlah].pin, pin);
     data[jumlah].saldo = saldo;
-    data[jumlah].totalTransaksi = 0;
-    jumlah++;
+    data[jumlah].totalTransaksi = 0; //rekening baru belum punya transaksi
+    jumlah++; //jumlah nasabah bertambah
 
     printf("\nRekening atas nama '%s' berhasil dibuat!\n", nama);
     jedaATM();
@@ -367,15 +370,15 @@ void lihatNasabah(void)
     int i;
 
     bersihLayar();
-    warna("9F");
+    warna("9F"); //latar biru terang, tulisan putih 
     printf("=== DAFTAR NASABAH (ADMIN) ===\n");
     printf("+----+------------------------+------------+-----------------+\n");
     printf("| No | Nama Nasabah           | Saldo      | Total Transaksi |\n");
     printf("+----+------------------------+------------+-----------------+\n");
 
-    for (i = 0; i < jumlah; i++)
+    for (i = 0; i < jumlah; i++) //baris 1
     {
-        printf("| %-2d | %-22s | Rp%-8ld | %-10d kali |\n",
+        printf("| %-2d | %-22s | Rp%-8ld | %-10d kali |\n", //supaya kolom tabel lurus
                i + 1, data[i].nama, data[i].saldo, data[i].totalTransaksi);
     }
 
@@ -383,12 +386,12 @@ void lihatNasabah(void)
     jedaATM();
 }
 
-void setorTunai(int idx)
+void setorTunai(int idx) //index nasabah yang sedang login 
 {
     long nominal;
 
     bersihLayar();
-    warna("2F");
+    warna("2F"); //hijau
     printf("=== SETOR TUNAI ===\n");
     printf("Nama  : %s\n", data[idx].nama);
     printf("Saldo : Rp%ld\n\n", data[idx].saldo);
@@ -402,8 +405,8 @@ void setorTunai(int idx)
     }
     else
     {
-        data[idx].saldo += nominal;
-        data[idx].totalTransaksi++;
+        data[idx].saldo += nominal; //tambah saldo
+        data[idx].totalTransaksi++; //catat transaksi
         printf("Setor berhasil! Saldo sekarang: Rp%ld\n", data[idx].saldo);
         printf("Transaksi ke-%d berhasil dicatat.\n", data[idx].totalTransaksi);
     }
@@ -415,7 +418,7 @@ void tarikTunai(int idx)
     long nominal;
 
     bersihLayar();
-    warna("4F");
+    warna("4F"); //merah
     printf("=== TARIK TUNAI ===\n");
     printf("Nama  : %s\n", data[idx].nama);
     printf("Saldo : Rp%ld\n\n", data[idx].saldo);
