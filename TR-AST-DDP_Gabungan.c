@@ -87,11 +87,11 @@ void tungguPesan(const char *pesan)
 
 /* 1. PERPUSTAKAAN */
 
-char judul[100][50]; 
-char penulis[100][50];
+char judul[100][50]; //max 100 buku, karakter max 49, 1 untuk "/0"
+char penulis[100][50]; //mengikuti judul
 int jumlahBuku = 0;
 
-void tungguEnterPerpus(void)
+void tungguEnterPerpus(void) //tunggu di enter untuk kembali ke menu
 {
     printf("\nTekan Enter untuk kembali ke menu...");
     tunggu();
@@ -120,11 +120,11 @@ void tambahBuku(void)
     printf("Masukkan jumlah buku: ");
     n = bacaInt();
 
-    if (n <= 0)
+    if (n <= 0) // jika n kurang atau 0 
     {
         printf("Input tidak valid! Masukkan angka positif.\n");
     }
-    else if (jumlahBuku + n > 100)
+    else if (jumlahBuku + n > 100) 
     {
         printf("Jumlah buku melebihi batas!\n");
     }
@@ -136,7 +136,7 @@ void tambahBuku(void)
             bacaKata(judul[jumlahBuku], 49);
             printf("Penulis buku '%s': ", judul[jumlahBuku]);
             bacaKata(penulis[jumlahBuku], 49);
-            jumlahBuku++;
+            jumlahBuku++; //jumlah buku bertambah
         }
         printf("Buku berhasil ditambahkan!\n");
     }
@@ -149,17 +149,17 @@ void cariBuku(void)
 
     printf("Cari Buku\n");
     printf("---------\n");
-    printf("Masukkan judul buku: ");
-    bacaKata(cari, 49);
+    printf("Masukkan judul buku: "); 
+    bacaKata(cari, 49);//mencari judul buku
 
-    i = cariIndex(cari);
+    i = cariIndex(cari); // mencari judul buku yang sesuai 
     if (i == -1)
     {
         printf("Buku '%s' tidak ditemukan!\n", cari);
     }
     else
     {
-        printf("Judul: %s\n", judul[i]);
+        printf("Judul: %s\n", judul[i]); //menampilkan judul
         printf("Penulis: %s\n", penulis[i]);
     }
 }
@@ -191,7 +191,7 @@ void ubahPenulis(void)
 void hapusBuku(void)
 {
     char cari[50];
-    int i, j;
+    int i, j; //i = index buku, j = penghitung geser data
 
     printf("Hapus Buku\n");
     printf("-----------\n");
@@ -205,13 +205,13 @@ void hapusBuku(void)
     }
     else
     {
-        for (j = i; j < jumlahBuku - 1; j++)
+        for (j = i; j < jumlahBuku - 1; j++) 
         {
-            strcpy(judul[j], judul[j + 1]);
+            strcpy(judul[j], judul[j + 1]); //salin judul berikutnya ke posisi ini 
             strcpy(penulis[j], penulis[j + 1]);
         }
         jumlahBuku--;
-        printf("Buku '%s' berhasil dihapus!\n", cari);
+        printf("Buku '%s' berhasil dihapus!\n", cari); // berhasil dihapus karena ditimpa
     }
 }
 
@@ -221,7 +221,7 @@ void menuPerpustakaan(void)
 
     do
     {
-        bersihLayar();
+        bersihLayar(); // agar program tdk terlihat melewati input begitu saja.
         printf("\n");
         printf("=== PERPUSTAKAAN MINI ===\n");
         printf("1. Tambah Buku\n");
@@ -584,13 +584,13 @@ void menuATM(void)
 void menuBatuGuntingKertas(void)
 {
     int kamu, komputer;
-    char mainLagi;
+    char mainLagi; //y/n
 
-    srand((unsigned)time(NULL));
+    srand((unsigned)time(NULL)); //memanggil komputer untuk otomatis mengacak
 
     do
     {
-        bersihLayar();
+        bersihLayar(); //clear
 
         printf("=== BATU GUNTING KERTAS ===\n");
         printf("1. Batu\n");
@@ -599,7 +599,7 @@ void menuBatuGuntingKertas(void)
         printf("Pilihan kamu : ");
         kamu = bacaInt();
 
-        komputer = rand() % 3 + 1;
+        komputer = rand() % 3 + 1; //angka acak 0-2, ditambah 1 jadi 1-3 
 
         printf("\nKamu     : ");
         if (kamu == 1)
@@ -619,7 +619,7 @@ void menuBatuGuntingKertas(void)
         else
             printf("Kertas\n");
 
-        if (kamu < 1 || kamu > 3)
+        if (kamu < 1 || kamu > 3) 
         {
             printf("Pilihan tidak valid!\n");
         }
@@ -648,7 +648,7 @@ void menuBatuGuntingKertas(void)
 
 void menuRumahPola(void)
 {
-    int pilih, n, i, j;
+    int pilih, n, i, j; //pilih = menu, n = tinggi pola, i = baris, j = kolom 
 
     do
     {
@@ -671,7 +671,7 @@ void menuRumahPola(void)
             {
                 printf("\nTinggi harus lebih dari 0!\n");
                 tungguPesan("Tekan Enter untuk kembali ke menu...");
-                continue;
+                continue; //lompat ke pengecekan while, lalu menu tampil lagi
             }
             bersihLayar();
             printf("\n");
@@ -679,7 +679,7 @@ void menuRumahPola(void)
 
         switch (pilih)
         {
-        case 1:
+        case 1: //segitiga: baris ke-i berisi i bintang 
             for (i = 1; i <= n; i++)
             {
                 for (j = 1; j <= i; j++)
@@ -687,7 +687,7 @@ void menuRumahPola(void)
                 printf("\n");
             }
             break;
-        case 2:
+        case 2: //segitiga terbalik
             for (i = n; i >= 1; i--)
             {
                 for (j = 1; j <= i; j++)
@@ -695,17 +695,17 @@ void menuRumahPola(void)
                 printf("\n");
             }
             break;
-        case 3:
-            for (i = 1; i <= n; i++)
+        case 3: //piramida
+            for (i = 1; i <= n; i++) //baris
             {
-                for (j = 1; j <= n - i; j++)
+                for (j = 1; j <= n - i; j++) //Semakin ke bawah, spasinya semakin sedikit
                     printf(" ");
-                for (j = 1; j <= 2 * i - 1; j++)
+                for (j = 1; j <= 2 * i - 1; j++) //jumlah bintang ganjil (1, 3, 5, ...) agar piramidanya simetris kiri dan kanan.
                     printf("*");
                 printf("\n");
             }
             break;
-        case 4:
+        case 4: //persegi
             for (i = 1; i <= n; i++)
             {
                 for (j = 1; j <= n; j++)
@@ -716,7 +716,7 @@ void menuRumahPola(void)
         case 5:
             break;
         default:
-            printf("\nPilihan salah!\n");
+            printf("\nPilihan salah!\n"); //kalo selain 1-5
         }
 
         if (pilih != 5)
@@ -738,50 +738,47 @@ void menuBendera(void) // fungsi untuk menggambar bendera
     int tinggi, lebar, i, j; // tinggi & lebar = ukuran bendera | i = nomor baris | j = nomor kolom
 
 // ---------- Aktifkan warna ANSI di Windows ----------
-#ifdef _WIN32 // bagian ini hanya ikut dikompilasi kalau di Windows
+#ifdef _WIN32 
     {
-        HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE); // ambil "pegangan" ke layar console (kunci untuk mengatur layar)
+        HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE); // pegangan (kunci untuk mengatur layar)
         DWORD mode = 0;                             // tempat menyimpan pengaturan layar saat ini
-        if (GetConsoleMode(h, &mode))               // baca pengaturan layar ke 'mode'; if memastikan pembacaan berhasil
+        if (GetConsoleMode(h, &mode))               // memastikan pembacaan berhasil
         {
-            SetConsoleMode(h, mode | 0x0004); // tambahkan fitur "mengerti kode ANSI" tanpa mengubah pengaturan lain
+            SetConsoleMode(h, mode | 0x0004); // agar dapat membaca kode ANSI
         }
     }
-#endif // akhir bagian khusus Windows
+#endif 
 
     // ---------- Minta input tinggi ----------
     bersihLayar();                       // hapus layar, kursor pindah ke posisi atas yang sudah dihitung
-    printf("=== BENDERA ===\n");         // cetak judul
-    printf("Masukkan tinggi bendera: "); // minta user mengetik tinggi
-    tinggi = bacaInt();                  // baca angka dari keyboard (hasil -1 kalau yang diketik bukan angka)
+    printf("=== BENDERA ===\n");         
+    printf("Masukkan tinggi bendera: "); 
+    tinggi = bacaInt();                 
 
     // ---------- Validasi input ----------
-    if (tinggi <= 0) // tinggi 0, negatif, atau huruf (-1) dianggap tidak valid
+    if (tinggi <= 0) // 
     {
-        printf("\nTinggi harus lebih dari 0!\n");                   // pesan kesalahan
-        tungguPesan("Tekan Enter untuk kembali ke menu utama..."); // tampilkan pesan di tengah, tunggu Enter
-        return;                                                     // keluar dari fungsi, bendera tidak digambar
+        printf("\nTinggi harus lebih dari 0!\n");                   
+        tungguPesan("Tekan Enter untuk kembali ke menu utama..."); 
+        return;                   
     }
 
-    // ---------- Hitung ukuran dan posisi ----------
     lebar = tinggi * 3; // lebar dibuat 3 kali tinggi supaya bentuknya persegi panjang
 
-    /* bendera digambar di tengah sesuai ukurannya */
-    bersihLayar();            // hapus layar lagi supaya bendera muncul di posisi baru
+    bersihLayar();            // supaya bendera muncul di posisi baru
     printf("\n");             // satu baris kosong sebagai jarak di atas bendera
 
     // ---------- Gambar bendera ----------
-    for (i = 1; i <= tinggi; i++) // loop luar: ulangi untuk setiap BARIS, dari 1 sampai tinggi
+    for (i = 1; i <= tinggi; i++) // loop luar = baris
     {
-        printf(i <= tinggi / 2 ? MERAH : PUTIH); // separuh atas (i <= tinggi/2) pakai merah, sisanya putih
-        for (j = 0; j < lebar; j++)              // loop dalam: ulangi untuk setiap KOLOM sebanyak lebar
+        printf(i <= tinggi / 2 ? MERAH : PUTIH); // separuh atas merah, sisanya putih
+        for (j = 0; j < lebar; j++)              // loop dalam = kolom
         {
-            printf(" "); // spasi berlatar warna terlihat sebagai blok warna
-        }
+            printf(" "); // print spasi = muncu warna krna kode ansi
         printf(RESET "\n"); // kembalikan warna ke biru, lalu pindah ke baris berikutnya
     }
 
-    tungguPesan("Tekan Enter untuk kembali ke menu utama..."); // pesan di tengah, tunggu Enter lalu kembali ke menu
+    tungguPesan("Tekan Enter untuk kembali ke menu utama...");
 }
 
 /*6. AUTHOR*/
@@ -815,7 +812,7 @@ void menuAuthor(void)
    LOGIN DAN MENU UTAMA
    ============================================================ */
 
-#define USER_BENAR "admin"
+#define USER_BENAR "admin" //define = menetapkan
 #define PASS_BENAR "admin"
 
 /* Membaca satu baris teks (tanpa Enter di akhir) */
