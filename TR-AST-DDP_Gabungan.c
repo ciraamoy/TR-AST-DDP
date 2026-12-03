@@ -775,6 +775,7 @@ void menuBendera(void) // fungsi untuk menggambar bendera
         for (j = 0; j < lebar; j++)              // loop dalam = kolom
         {
             printf(" "); // print spasi = muncu warna krna kode ansi
+        }
         printf(RESET "\n"); // kembalikan warna ke biru, lalu pindah ke baris berikutnya
     }
 
@@ -921,9 +922,9 @@ void kotak(int x, int y, int w, int h)
     {
         gotoxy(x, y + i);
         if (i == 0 || i == h - 1) //╔══════╗  
-                                    ║      ║  
-                                    ║      ║  
-                                    ║      ║
+                                 // ║      ║  
+                                 // ║      ║  
+                                 // ║      ║
         {
             printf(i == 0 ? K_KA : K_BA); //╔
             for (j = 0; j < w - 2; j++) //╚════
